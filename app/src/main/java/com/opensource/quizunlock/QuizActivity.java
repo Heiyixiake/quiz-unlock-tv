@@ -20,7 +20,8 @@ public class QuizActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         grade = getIntent().getIntExtra("grade", 3);
-        subject = getIntent().getStringExtra("subject", "math");
+        subject = getIntent().getStringExtra("subject");
+        if (subject == null) subject = "math";
         minutes = getIntent().getIntExtra("minutes", 5);
         mode = getIntent().getIntExtra("mode", 0);
         bank = new Bank(this);
