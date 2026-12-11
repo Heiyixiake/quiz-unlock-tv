@@ -40,10 +40,12 @@ jobs:
             --out app-release-signed.apk "$APK"
           "$APKSIGNER" verify app-release-signed.apk
           sha256sum app-release-signed.apk > SHA256SUMS.txt
-      - uses: softprops/action-gh-release@v2
+      - name: Publish signed APK
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: v1.0.0
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
           generate_release_notes: true
           files: |
             app-release-signed.apk
