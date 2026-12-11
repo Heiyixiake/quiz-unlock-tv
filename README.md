@@ -1,3 +1,5 @@
+[中文说明](README_CN.md)
+
 # QuizUnlock TV
 
 Answer one question to extend TV time. Offline US K-8 question bank.
