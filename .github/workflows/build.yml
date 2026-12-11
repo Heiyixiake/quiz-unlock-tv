@@ -1,0 +1,44 @@
+name: Build signed APK
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle assembleRelease
+      - name: Decode community signing key
+        run: base64 -d signing/community.p12.b64 > community.p12
+      - name: Sign and verify APK
+        run: |
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)
+          apksigner sign --ks community.p12 --ks-key-alias community \
+            --ks-pass pass:community --key-pass pass:community \
+            --out app-release-signed.apk "$APK"
+          apksigner verify app-release-signed.apk
+          sha256sum app-release-signed.apk > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: v1.0.0
+          generate_release_notes: true
+          files: |
+            app-release-signed.apk
+            SHA256SUMS.txt
