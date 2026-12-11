@@ -18,8 +18,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Prepare Android SDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMANAGER" ] || SDKMANAGER="$(command -v sdkmanager)"
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
@@ -29,10 +33,12 @@ jobs:
       - name: Sign and verify APK
         run: |
           APK=$(find app/build/outputs/apk/release -name '*.apk' | head -n 1)
-          apksigner sign --ks community.p12 --ks-key-alias community \
+          APKSIGNER="$ANDROID_HOME/build-tools/34.0.0/apksigner"
+          [ -x "$APKSIGNER" ] || APKSIGNER="$(command -v apksigner)"
+          "$APKSIGNER" sign --ks community.p12 --ks-key-alias community \
             --ks-pass pass:community --key-pass pass:community \
             --out app-release-signed.apk "$APK"
-          apksigner verify app-release-signed.apk
+          "$APKSIGNER" verify app-release-signed.apk
           sha256sum app-release-signed.apk > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
