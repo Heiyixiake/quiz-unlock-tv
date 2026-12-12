@@ -73,7 +73,7 @@ public class GateService extends Service {
         }
         if (ACTION_RESTORE.equals(action) && p.getBoolean(PENDING, false)) {
             handler.removeCallbacks(ticker);
-            startForeground(1, notification());
+            startGateForeground();
             openQuiz();
             stopSelf();
             return START_NOT_STICKY;
@@ -89,8 +89,18 @@ public class GateService extends Service {
         }
         handler.removeCallbacks(ticker);
         handler.post(ticker);
-        startForeground(1, notification());
+        startGateForeground();
         return START_STICKY;
+    }
+
+    private void startGateForeground() {
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                startForeground(1, notification(), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
+            } else {
+                startForeground(1, notification());
+            }
+        } catch (Exception ignored) { }
     }
 
     private Notification notification() {
