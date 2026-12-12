@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
         @Override public void onReceive(Context c, Intent i) {
             if (GateService.TICK.equals(i.getAction())) {
                 long s = i.getLongExtra("seconds", 0);
-                status.setText("Time left: " + (s / 60) + "m " + (s % 60) + "s");
+                if (status != null) status.setText("Time left: " + (s / 60) + "m " + (s % 60) + "s");
             }
         }
     };
@@ -98,7 +98,11 @@ public class MainActivity extends Activity {
         root.addView(hint);
 
         setContentView(root);
-        registerReceiver(receiver, new IntentFilter(GateService.TICK));
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(receiver, new IntentFilter(GateService.TICK), Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(receiver, new IntentFilter(GateService.TICK));
+        }
         refreshStatus();
     }
 
